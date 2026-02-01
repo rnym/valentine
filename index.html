@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💌</title>
+  <style>
+    :root { --bg1:#fff1f6; --bg2:#ffe4ef; --card:#ffffffcc; --ink:#2a2a2a; }
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 10%, var(--bg2), var(--bg1));
+      color:var(--ink);
+    }
+    .wrap{ width:min(720px, 92vw); padding:22px; }
+    .card{
+      background:var(--card); backdrop-filter: blur(10px);
+      border:1px solid #ffffff80; border-radius:24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+      padding:22px;
+    }
+    h1{ margin:0 0 10px; font-size:clamp(26px, 4vw, 36px); }
+    p{ margin:10px 0; line-height:1.45; font-size:16px; }
+    .grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-top:14px; }
+    button{
+      width:100%; border:0; border-radius:18px; padding:14px 14px;
+      background:#fff; cursor:pointer; font-size:15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.08);
+      transition: transform .08s ease, box-shadow .08s ease;
+      text-align:left;
+    }
+    button:hover{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0,0,0,.10); }
+    .tag{ font-size:12px; opacity:.65; display:block; margin-top:4px; }
+    .modal{
+      position:fixed; inset:0; display:none; place-items:center; padding:20px;
+      background: rgba(0,0,0,.25);
+    }
+    .modal.open{ display:grid; }
+    .sheet{
+      width:min(520px, 92vw);
+      background:#fff; border-radius:22px; padding:18px 18px 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.22);
+      border:1px solid #00000010;
+      position:relative;
+      overflow:hidden;
+    }
+    .sheet h2{ margin:2px 0 8px; font-size:20px; }
+    .close{
+      position:absolute; right:12px; top:10px; border:0; background:transparent;
+      font-size:22px; cursor:pointer; opacity:.7;
+    }
+    .tiny{ opacity:.65; font-size:12px; margin-top:12px; }
+    /* floating hearts */
+    .heart{
+      position:absolute; width:14px; height:14px; transform: rotate(45deg);
+      background:#ff4d7d; opacity:.8;
+      animation: float 2.6s ease-in forwards;
+      border-radius:3px;
+    }
+    .heart:before, .heart:after{
+      content:""; position:absolute; width:14px; height:14px; background:#ff4d7d;
+      border-radius:50%;
+    }
+    .heart:before{ left:-7px; top:0; }
+    .heart:after{ left:0; top:-7px; }
+    @keyframes float{
+      from{ transform: translateY(0) rotate(45deg); }
+      to{ transform: translateY(-220px) rotate(45deg); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Hey <span id="name">you</span> 💘</h1>
+      <p>
+        
+        No pressure—just cute little notes like you. 🙂
+      </p>
+
+      <div class="grid" id="buttons"></div>
+
+      <p class="tiny">
+        (psst: tap anywhere on the card for extra hearts)
+      </p>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <button class="close" id="close" aria-label="Close">×</button>
+      <h2 id="mtitle">Title</h2>
+      <p id="mbody">Body</p>
+      <p class="tiny" id="mfrom"></p>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Customize these:
+    const CRUSH_NAME = "Mohammad"; // e.g. "Maya"
+    const FROM_NAME  = "Hamoodi"; // e.g. "Teshrij"
+
+  const notes = [
+  {
+    title: "Open when you need a smile",
+    body: "Hamoodi… just a reminder: you’re genuinely one of the cutest people ever 😄✨"
+  },
+  {
+    title: "Open when it’s Valentine’s",
+    body: "Happy Valentine’s Day, Mohammad 💌 Hope today treats you kindly and makes you smile a lot!"
+  },
+  {
+    title: "Open when you’re tired",
+    body: "Heyyy take a break, Hamoodi 🌙 Drink some water, breathe… you’re doing better than you think."
+  },
+  {
+    title: "Open when you’re bored",
+    body: "If you’re bored, I vote we plan something fun 😌☕ Even just a walk or a random little adventure."
+  },
+  {
+    title: "Open when you feel down",
+    body: "Just saying… you have such a nice vibe, and people really enjoy having you around 💛"
+  },
+  {
+    title: "Open when you want a tiny secret",
+    body: "Secret: I made this page just to make you smile 😅✨ That’s all."
+  },
+];
+
+
+    // Set name
+    document.getElementById("name").textContent = CRUSH_NAME === "___" ? "you" : CRUSH_NAME;
+
+    // Render buttons
+    const buttons = document.getElementById("buttons");
+    notes.forEach((n, i) => {
+      const b = document.createElement("button");
+      b.innerHTML = `${n.title}<span class="tag">tap to open</span>`;
+      b.addEventListener("click", () => openModal(n));
+      buttons.appendChild(b);
+    });
+
+    // Modal logic
+    const modal = document.getElementById("modal");
+    const closeBtn = document.getElementById("close");
+
+    function openModal(n){
+      document.getElementById("mtitle").textContent = n.title;
+      document.getElementById("mbody").textContent = n.body;
+      document.getElementById("mfrom").textContent = (FROM_NAME === "___") ? "" : `— ${FROM_NAME}`;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      popHearts(10);
+    }
+    function closeModal(){
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if(e.target === modal) closeModal(); });
+    window.addEventListener("keydown", (e) => { if(e.key === "Escape") closeModal(); });
+
+    // Hearts burst
+    function popHearts(count=6){
+      const sheet = document.querySelector(".sheet");
+      for(let i=0;i<count;i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.style.left = (10 + Math.random()*80) + "%";
+        h.style.bottom = "10px";
+        h.style.opacity = (0.5 + Math.random()*0.5);
+        h.style.transform = `rotate(45deg) scale(${0.7 + Math.random()*1.1})`;
+        h.style.animationDuration = (2.2 + Math.random()*1.2) + "s";
+        sheet.appendChild(h);
+        setTimeout(()=>h.remove(), 3500);
+      }
+    }
+
+    // Tap card for hearts
+    document.querySelector(".card").addEventListener("click", () => popHearts(8));
+  </script>
+</body>
+</html>
